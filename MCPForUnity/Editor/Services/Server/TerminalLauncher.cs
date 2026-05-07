@@ -43,7 +43,24 @@ namespace MCPForUnity.Editor.Services.Server
                 "#!/bin/bash\n" +
                 "set -e\n" +
                 "clear\n" +
-                $"{command}\n");
+                "\n" +
+                "# Redirect server output to a log file so the Terminal window stays responsive.\n" +
+                "LOG_DIR=\"$HOME/Library/Logs/mcp-for-unity\"\n" +
+                "LOG_FILE=\"$LOG_DIR/mcp-terminal.log\"\n" +
+                "mkdir -p \"$LOG_DIR\"\n" +
+                "\n" +
+                "# Rotate if the log got large (>50MB).\n" +
+                "if [ -f \"$LOG_FILE\" ] && [ \"$(stat -f%z \"$LOG_FILE\" 2>/dev/null || echo 0)\" -gt 52428800 ]; then\n" +
+                "    mv \"$LOG_FILE\" \"$LOG_FILE.old\"\n" +
+                "fi\n" +
+                "\n" +
+                "echo \"Unity MCP server starting...\"\n" +
+                "echo \"Logs:   $LOG_FILE\"\n" +
+                "echo \"Tail:   tail -f \\\"$LOG_FILE\\\"\"\n" +
+                "echo \"It's safe to close this window; the server keeps running.\"\n" +
+                "echo\n" +
+                "\n" +
+                $"exec {command} >> \"$LOG_FILE\" 2>&1\n");
             ExecPath.TryRun("/bin/chmod", $"+x \"{scriptPath}\"", Application.dataPath, out _, out _, 3000);
             return new System.Diagnostics.ProcessStartInfo
             {
